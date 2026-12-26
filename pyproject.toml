@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cn-uscc-check"
+version = "0.1.0"
+description = "Check one saved unified social credit identifier."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+keywords = ["uscc", "gb32100", "check-character", "identifier", "china", "offline"]
+dependencies = []
+
+[project.scripts]
+cn-uscc-check = "cn_uscc_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/cn-uscc-check"
+Issues = "https://github.com/bde-labs/cn-uscc-check/issues"
+
+[tool.setuptools]
+packages = ["cn_uscc_check"]
