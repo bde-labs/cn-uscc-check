@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B - <<'PY'
+import pathlib
+import sys
+
+root = pathlib.Path(".")
+for path in sorted(root.rglob("*")):
+    if ".git" in path.parts and not (path.name == ".git" and path.is_symlink()):
+        continue
+    if path.is_symlink():
+        sys.exit("symlink")
+    if not path.is_file():
+        continue
+    data = path.read_bytes()
+    if b"\x00" in data:
+        sys.exit("nul")
+    try:
+        data.decode("utf-8")
+    except UnicodeError:
+        sys.exit("utf8")
+if any(path.name == "__pycache__" for path in root.rglob("*")):
+    sys.exit("pycache")
+PY
+python3 -B -m unittest cn_uscc_check.tests
+out=$(python3 -B -m cn_uscc_check samples/clean.txt)
+test "$out" = "cn-uscc-check 91350100M000100Y43"
+set +e
+bad=$(python3 -B -m cn_uscc_check samples/bad-check.txt)
+status=$?
+set -e
+test "$status" -eq 1
+test "$bad" = "error bad-check"
+printf 'PASS\n'
